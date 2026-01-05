@@ -1,12 +1,246 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta http-equiv="content-type" content="text/html; charset=utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title></title>
-    
-  </head>
-  <body>
-    hallo word
-  </body>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buku Tamu Digital - CRUD</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f1f4f7;
+  padding: 15px;
+}
+
+.container {
+  max-width: 500px;
+  margin: auto;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.08);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+label {
+  font-weight: 600;
+  font-size: 14px;
+  display: block;
+  margin-bottom: 6px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+textarea {
+  min-height: 90px;
+}
+
+.btn-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.btn-simpan {
+  background: #0d6efd;
+  color: #fff;
+}
+.btn-batal {
+  background: #6c757d;
+  color: #fff;
+}
+
+/* TABLE */
+.table-wrapper {
+  overflow-x: auto;
+  margin-top: 25px;
+}
+
+table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 10px;
+  border: 1px solid #ddd;
+  text-align: center;
+  font-size: 13px;
+}
+
+th {
+  background: #0d6efd;
+  color: #fff;
+}
+
+.btn-edit {
+  background: #ffc107;
+  border-radius: 6px;
+  padding: 5px 8px;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-hapus {
+  background: #dc3545;
+  color: #fff;
+  border-radius: 6px;
+  padding: 5px 8px;
+  border: none;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Buku Tamu Digital</h1>
+
+  <input type="hidden" id="indexEdit">
+
+  <div class="form-group">
+    <label>Nama</label>
+    <input type="text" id="nama" placeholder="Masukkan nama">
+  </div>
+
+  <div class="form-group">
+    <label>Instansi</label>
+    <input type="text" id="instansi" placeholder="Masukkan instansi">
+  </div>
+
+  <div class="form-group">
+    <label>Keperluan</label>
+    <textarea id="keperluan" placeholder="Masukkan keperluan"></textarea>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn-simpan" onclick="simpanData()">Simpan</button>
+    <button class="btn-batal" onclick="resetForm()">Batal</button>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Nama</th>
+          <th>Instansi</th>
+          <th>Keperluan</th>
+          <th>Tanggal</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tabelTamu"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+let tamu = JSON.parse(localStorage.getItem("tamu")) || [];
+
+function tampilData() {
+  const tabel = document.getElementById("tabelTamu");
+  tabel.innerHTML = "";
+
+  tamu.forEach((data, index) => {
+    tabel.innerHTML += `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${data.nama}</td>
+        <td>${data.instansi}</td>
+        <td>${data.keperluan}</td>
+        <td>${data.tanggal}</td>
+        <td>
+          <button class="btn-edit" onclick="editData(${index})">Edit</button>
+          <button class="btn-hapus" onclick="hapusData(${index})">Hapus</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+function simpanData() {
+  const nama = document.getElementById("nama").value;
+  const instansi = document.getElementById("instansi").value;
+  const keperluan = document.getElementById("keperluan").value;
+  const indexEdit = document.getElementById("indexEdit").value;
+
+  if (!nama || !instansi || !keperluan) {
+    alert("Semua field harus diisi!");
+    return;
+  }
+
+  const data = {
+    nama,
+    instansi,
+    keperluan,
+    tanggal: new Date().toLocaleDateString()
+  };
+
+  if (indexEdit === "") {
+    tamu.push(data); // CREATE
+  } else {
+    tamu[indexEdit] = data; // UPDATE
+  }
+
+  localStorage.setItem("tamu", JSON.stringify(tamu));
+  resetForm();
+  tampilData();
+}
+
+function editData(index) {
+  document.getElementById("nama").value = tamu[index].nama;
+  document.getElementById("instansi").value = tamu[index].instansi;
+  document.getElementById("keperluan").value = tamu[index].keperluan;
+  document.getElementById("indexEdit").value = index;
+}
+
+function hapusData(index) {
+  if (confirm("Yakin ingin menghapus data ini?")) {
+    tamu.splice(index, 1);
+    localStorage.setItem("tamu", JSON.stringify(tamu));
+    tampilData();
+  }
+}
+
+function resetForm() {
+  document.getElementById("nama").value = "";
+  document.getElementById("instansi").value = "";
+  document.getElementById("keperluan").value = "";
+  document.getElementById("indexEdit").value = "";
+}
+
+tampilData();
+</script>
+
+</body>
 </html>
